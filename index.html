@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pickstyle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Arsenica:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-container" id="app">
+
+    <div id="reg-screen" class="screen active">
+        <div class="logo">PICKSTYLE</div>
+        <div class="subtitle">Мобильное приложение для частных мастеров и их клиентов</div>
+        <div class="input-group">
+            <input type="tel" id="phone-input" placeholder="+7 (___) ___-__-__">
+        </div>
+        <button class="btn" onclick="goToApp()">Войти</button>
+        <button class="btn btn-skip" onclick="goToApp()">Пропустить регистрацию</button>
+    </div>
+
+    <div id="main-screen" class="screen">
+        <div class="header">
+            <h1>Pickstyle</h1>
+            <div class="header-right">
+                <div class="city-badge" id="user-city-display">Москва</div>
+                <button class="filter-btn" onclick="toggleFilterPanel()">⚙️ Сортировка</button>
+            </div>
+        </div>
+
+        <div class="filter-panel" id="filter-panel">
+            <div>
+                <label>Город</label>
+                <select id="filter-city">
+                    <option value="">Все города</option>
+                    <option value="Москва">Москва</option>
+                    <option value="Санкт-Петербург">Санкт-Петербург</option>
+                    <option value="Казань">Казань</option>
+                    <option value="Екатеринбург">Екатеринбург</option>
+                    <option value="Новосибирск">Новосибирск</option>
+                    <option value="Нижний Новгород">Нижний Новгород</option>
+                </select>
+            </div>
+            <div>
+                <label>Стилистика</label>
+                <select id="filter-style">
+                    <option value="">Все стили</option>
+                    <option value="Минимализм">Минимализм</option>
+                    <option value="Классика">Классика</option>
+                    <option value="Яркий / Креатив">Яркий / Креатив</option>
+                    <option value="Нюд / Естественность">Нюд / Естественность</option>
+                </select>
+            </div>
+            <div>
+                <label>Цена (₽)</label>
+                <div class="price-range">
+                    <input type="number" id="filter-price-min" placeholder="От">
+                    <input type="number" id="filter-price-max" placeholder="До">
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn-apply" onclick="applyFilters()">Применить</button>
+                <button class="btn-reset" onclick="resetFilters()">Сброс</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('manicure', event)">Маникюр</div>
+            <div class="tab" onclick="switchTab('hair', event)">Парикмахеры</div>
+        </div>
+
+        <div class="feed" id="feed-container"></div>
+    </div>
+
+    <div id="profile-screen" class="screen">
+        <div class="header">
+            <h1>Мой профиль</h1>
+        </div>
+        <div class="profile-header">
+            <div class="avatar">👤</div>
+            <h2 id="display-nickname">Пользователь</h2>
+        </div>
+        <div class="settings-group">
+            <div class="setting-item">
+                <span>Никнейм</span>
+                <input type="text" id="input-nickname" value="Пользователь" onchange="updateProfile()">
+            </div>
+            <div class="setting-item">
+                <span>Город</span>
+                <select id="input-city" onchange="updateProfile()">
+                    <option value="Москва">Москва</option>
+                    <option value="Санкт-Петербург">Санкт-Петербург</option>
+                    <option value="Казань">Казань</option>
+                    <option value="Екатеринбург">Екатеринбург</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <span>Любимый стиль</span>
+                <select id="input-style" onchange="updateProfile()">
+                    <option value="Минимализм">Минимализм</option>
+                    <option value="Классика">Классика</option>
+                    <option value="Яркий / Креатив">Яркий / Креатив</option>
+                    <option value="Нюд / Естественность">Нюд / Естественность</option>
+                </select>
+            </div>
+        </div>
+        <div style="margin-top: 20px; font-size: 12px; color: #9a8fa8; text-align: center;">
+            *Для мастеров доступна подписка за 400₽ в месяц
+        </div>
+    </div>
+
+    <div id="master-modal" class="modal">
+        <div class="modal-header">
+            <button class="back-btn" onclick="closeModal()">←</button>
+            <h2 id="modal-master-name">Имя мастера</h2>
+        </div>
+        <div class="modal-placeholder-img">Фото работ (Пример)</div>
+        <div class="master-contact-info">
+            <p>📍 <strong>Адрес:</strong> <span id="modal-master-address">ул. Примерная, д. 1</span></p>
+            <p>📱 <strong>Телефон:</strong> <span id="modal-master-phone">+7 (999) 123-45-67</span></p>
+            <p>🔗 <strong>Соцсети:</strong> <a href="#" id="modal-master-social">@master_inst</a> | <a href="#" id="modal-master-social2">VK</a></p>
+        </div>
+        <div class="modal-info-row">
+            <span class="modal-info-text" id="modal-master-style">Стиль</span>
+            <span class="modal-info-text" id="modal-master-price">Цена</span>
+        </div>
+        <h3>Умный календарь</h3>
+        <p class="modal-hint">Выберите доступную дату</p>
+        <div class="calendar">
+            <div class="calendar-weekdays">
+                <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+            <div class="timeslots" id="timeslots"></div>
+        </div>
+    </div>
+
+    <div class="bottom-nav" id="bottom-nav">
+        <div class="nav-item active" onclick="switchScreen('main')">
+            <span class="nav-icon">🏠</span>Лента
+        </div>
+        <div class="nav-item" onclick="switchScreen('profile')">
+            <span class="nav-icon">👤</span>Профиль
+        </div>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
